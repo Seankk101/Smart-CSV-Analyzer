@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart CSV Analyzer</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 700px;
+      margin: 40px auto;
+      padding: 0 20px;
+      background: #f9f9f9;
+      color: #333;
+    }
+
+    h1 { font-size: 22px; margin-bottom: 20px; }
+
+    /* --- upload zone --- */
+    .drop-zone {
+      border: 2px dashed #ccc;
+      border-radius: 10px;
+      padding: 40px 20px;
+      text-align: center;
+      cursor: pointer;
+      background: #fff;
+      margin-bottom: 12px;
+    }
+
+    .drop-zone:hover { background: #f0f0f0; }
+
+    .drop-zone p { margin: 8px 0; color: #888; font-size: 14px; }
+
+    .demo-btn {
+      display: block;
+      margin: 0 auto 24px;
+      padding: 7px 18px;
+      background: none;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 13px;
+      cursor: pointer;
+      color: #555;
+    }
+
+    .demo-btn:hover { background: #eee; }
+
+    /* --- metrics --- */
+    .metrics {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .metric {
+      flex: 1;
+      min-width: 120px;
+      background: #fff;
+      border: 1px solid #eee;
+      border-radius: 8px;
+      padding: 12px 16px;
+    }
+
+    .metric-label { font-size: 12px; color: #888; margin: 0 0 4px; }
+    .metric-value { font-size: 20px; font-weight: bold; margin: 0; }
+
+    /* --- section labels --- */
+    .section-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: #888;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin: 20px 0 10px;
+    }
+
+    /* --- preview table --- */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid #eee;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      background: #fff;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th {
+      background: #f5f5f5;
+      padding: 9px 14px;
+      text-align: left;
+      font-weight: 600;
+      border-bottom: 1px solid #eee;
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 8px 14px;
+      border-bottom: 1px solid #f0f0f0;
+      color: #555;
+      white-space: nowrap;
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    /* --- column tabs --- */
+    .col-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .col-tab {
+      padding: 5px 14px;
+      border: 1px solid #ddd;
+      border-radius: 20px;
+      font-size: 12px;
+      cursor: pointer;
+      background: #fff;
+      color: #555;
+    }
+
+    .col-tab.active {
+      background: #333;
+      color: #fff;
+      border-color: #333;
+    }
+
+    /* --- stat cards --- */
+    .stat-grid {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .stat-card {
+      flex: 1;
+      min-width: 100px;
+      background: #fff;
+      border: 1px solid #eee;
+      border-radius: 8px;
+      padding: 10px 14px;
+    }
+
+    .stat-label { font-size: 11px; color: #aaa; margin: 0 0 3px; }
+    .stat-val   { font-size: 15px; font-weight: 600; margin: 0; }
+
+    /* --- chart --- */
+    .chart-wrap {
+      position: relative;
+      height: 240px;
+      background: #fff;
+      border: 1px solid #eee;
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 20px;
+    }
+
+    /* --- ai box --- */
+    .ai-box {
+      background: #fff;
+      border: 1px solid #eee;
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 40px;
+    }
+
+    .ai-box h2 { font-size: 15px; margin: 0 0 10px; }
+
+    .ai-btn {
+      padding: 8px 18px;
+      background: #5a3fd6;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      font-size: 14px;
+      cursor: pointer;
+      margin-bottom: 12px;
+    }
+
+    .ai-btn:hover { background: #4730b0; }
+
+    #ai-output {
+      font-size: 13px;
+      color: #555;
+      line-height: 1.7;
+      white-space: pre-wrap;
+    }
+
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+
+  <h1>Smart CSV Analyzer</h1>
+
+  <!-- Upload section -->
+  <div id="upload-section">
+    <div class="drop-zone" onclick="document.getElementById('csv-input').click()">
+      <p style="font-size:32px;margin:0;">📂</p>
+      <p style="font-size:15px;font-weight:600;color:#333;">Drop a CSV file here</p>
+      <p>or click to browse</p>
+    </div>
+    <input type="file" id="csv-input" accept=".csv" style="display:none" onchange="handleFile(this.files[0])">
+    <button class="demo-btn" onclick="loadDemo()">Load demo data instead</button>
+  </div>
+
+  <!-- Analysis section (hidden until file loaded) -->
+  <div id="analysis-section" class="hidden">
+
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+      <p id="file-name" style="font-size:13px;color:#888;margin:0;"></p>
+      <button onclick="reset()" style="font-size:12px;padding:5px 12px;border:1px solid #ddd;border-radius:6px;background:#fff;cursor:pointer;">Clear</button>
+    </div>
+
+    <!-- Metrics -->
+    <div class="metrics" id="metrics-row"></div>
+
+    <!-- Preview table -->
+    <p class="section-label">Data preview (first 5 rows)</p>
+    <div class="table-wrap">
+      <table id="preview-table"></table>
+    </div>
+
+    <!-- Column explorer -->
+    <p class="section-label">Column explorer</p>
+    <div class="col-tabs"  id="col-tabs"></div>
+    <div class="stat-grid" id="stat-grid"></div>
+    <div class="chart-wrap">
+      <canvas id="col-chart" role="img" aria-label="Column distribution chart">Column data chart.</canvas>
+    </div>
+
+    <!-- AI insights -->
+    <div class="ai-box">
+      <h2>AI data insights</h2>
+      <button class="ai-btn" onclick="getInsights()">Analyze dataset</button>
+      <div id="ai-output">Click analyze to get AI-generated insights about your data.</div>
+    </div>
+
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
